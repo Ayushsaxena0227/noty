@@ -19,9 +19,8 @@ import {
   upsertCloudTopic,
 } from './lib/firebase';
 import {
-  loadLocalNotes,
+  clearLocalNotes,
   loadLocalTopics,
-  saveLocalNotes,
   saveLocalTopics,
 } from './lib/storage';
 import {
@@ -46,7 +45,7 @@ interface ToastItem {
 }
 
 export function App() {
-  const [notes, setNotes] = useState<LearningNote[]>(() => loadLocalNotes());
+  const [notes, setNotes] = useState<LearningNote[]>([]);
   const [topics, setTopics] = useState<Topic[]>(() => loadLocalTopics());
   const [timeframe, setTimeframe] = useState<Timeframe>('month');
   const [anchorDate, setAnchorDate] = useState<Date>(() => new Date());
@@ -78,8 +77,8 @@ export function App() {
   const authRef = useRef<Auth | null>(null);
 
   useEffect(() => {
-    saveLocalNotes(notes);
-  }, [notes]);
+    clearLocalNotes();
+  }, []);
 
   useEffect(() => {
     saveLocalTopics(topics);
@@ -111,7 +110,8 @@ export function App() {
 
           if (!fbUser) {
             setSyncStatus('local');
-            setNotes(loadLocalNotes());
+            setNotes([]);
+            clearLocalNotes();
             return;
           }
 
@@ -281,6 +281,8 @@ export function App() {
     if (!authRef.current) return;
     setAuthError(null);
     await signOutFirebase(authRef.current);
+    setNotes([]);
+    clearLocalNotes();
     setShowSyncModal(false);
     notify('Logged out');
   };

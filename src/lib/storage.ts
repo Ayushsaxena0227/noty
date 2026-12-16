@@ -1,4 +1,4 @@
-import type { LearningNote, Topic } from '../types';
+import type { Topic } from '../types';
 
 const NOTES_KEY = 'noty_notes_v3';
 const TOPICS_KEY = 'noty_topics_v2';
@@ -28,19 +28,12 @@ export function saveLocalTopics(topics: Topic[]): void {
   localStorage.setItem(TOPICS_KEY, JSON.stringify(topics));
 }
 
-export function loadLocalNotes(): LearningNote[] {
+export function clearLocalNotes(): void {
   try {
-    const raw = localStorage.getItem(NOTES_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as LearningNote[];
-      if (Array.isArray(parsed)) return parsed;
-    }
+    localStorage.removeItem(NOTES_KEY);
+    localStorage.removeItem('noty_notes_v2');
+    localStorage.removeItem('noty_notes_v1');
   } catch {
     // ignore
   }
-  return [];
-}
-
-export function saveLocalNotes(notes: LearningNote[]): void {
-  localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
 }
